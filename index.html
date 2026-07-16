@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OXD94H · Image Enhancer</title>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #0b130b;
+      background-image: radial-gradient(circle at 10% 20%, #1a2e1a, #030603);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+    }
+
+    .card {
+      max-width: 800px;
+      width: 100%;
+      background: #0f1a0f;
+      background: linear-gradient(145deg, #112011, #0a120a);
+      border: 1px solid #2d4f2d;
+      border-radius: 3rem 3rem 2rem 2rem;
+      padding: 2.5rem 2rem 1.8rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 0 1px #1f3a1f inset;
+      transition: box-shadow 0.2s;
+    }
+
+    /* header / tool name */
+    .tool-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .tool-header i {
+      font-size: 2.4rem;
+      color: #c9ff7a;
+      text-shadow: 0 0 12px #8bc34a, 0 0 30px #4caf50;
+    }
+
+    .tool-header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      background: linear-gradient(to right, #d4ff9f, #a5d66b);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 20px #3d8b3d;
+      word-break: break-word;
+    }
+
+    .tool-header small {
+      color: #78b878;
+      font-size: 0.9rem;
+      background: #1d321d;
+      padding: 0.2rem 1rem;
+      border-radius: 40px;
+      border: 1px solid #3a6e3a;
+      letter-spacing: 1px;
+    }
+
+    /* upload area */
+    .upload-zone {
+      background: #0d170d;
+      border: 2px dashed #3c6e3c;
+      border-radius: 2.5rem;
+      padding: 2.2rem 1.5rem;
+      text-align: center;
+      transition: 0.25s;
+      margin-bottom: 1.8rem;
+      box-shadow: inset 0 0 30px rgba(0, 20, 0, 0.6);
+    }
+
+    .upload-zone:hover {
+      border-color: #86c786;
+      background: #122012;
+    }
+
+    .upload-zone i {
+      font-size: 3.4rem;
+      color: #6cad6c;
+      filter: drop-shadow(0 0 8px #4caf50);
+      margin-bottom: 0.4rem;
+    }
+
+    .upload-zone p {
+      color: #b8e0b8;
+      font-weight: 500;
+      font-size: 1.1rem;
+    }
+
+    .upload-zone .file-label {
+      display: inline-block;
+      margin-top: 1rem;
+      background: #2b4f2b;
+      color: #e3ffe3;
+      padding: 0.7rem 2.2rem;
+      border-radius: 60px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #6b9e6b;
+      transition: 0.2s;
+      box-shadow: 0 0 12px #2b6e2b;
+    }
+
+    .upload-zone .file-label:hover {
+      background: #3d6f3d;
+      box-shadow: 0 0 24px #3d9e3d;
+      transform: scale(1.02);
+    }
+
+    #file-input {
+      display: none;
+    }
+
+    /* preview */
+    .preview-container {
+      display: flex;
+      justify-content: center;
+      margin: 1rem 0 1.8rem;
+    }
+
+    #image-preview {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 28px;
+      border: 2px solid #2f552f;
+      box-shadow: 0 0 30px rgba(0, 80, 0, 0.4);
+      background: #0e1a0e;
+      padding: 4px;
+      transition: 0.3s;
+      display: none;
+    }
+
+    #image-preview.show {
+      display: block;
+    }
+
+    /* options row */
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem 1rem;
+      align-items: center;
+      justify-content: center;
+      background: #0d180d;
+      padding: 1rem 1.2rem;
+      border-radius: 60px;
+      margin-bottom: 2rem;
+      border: 1px solid #2d4f2d;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: #b4dbb4;
+      font-weight: 500;
+    }
+
+    .option-item select, 
+    .option-item input {
+      background: #1d311d;
+      border: 1px solid #3d6e3d;
+      color: #e2ffe2;
+      padding: 0.4rem 1rem;
+      border-radius: 40px;
+      font-weight: 500;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .option-item select:focus,
+    .option-item input:focus {
+      border-color: #9fdf9f;
+      box-shadow: 0 0 20px #3da33d;
+    }
+
+    /* action button — glowing yellow/orange */
+    .btn-enhance {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      width: 100%;
+      padding: 1rem 1.8rem;
+      font-size: 1.6rem;
+      font-weight: 700;
+      background: linear-gradient(145deg, #f9c74f, #f39c12);
+      border: none;
+      border-radius: 80px;
+      color: #0f1f0f;
+      letter-spacing: 1px;
+      box-shadow: 0 0 20px #f39c12, 0 0 40px #f1c40f, 0 0 80px #f39c12;
+      transition: 0.25s;
+      cursor: pointer;
+      margin-bottom: 1rem;
+      border: 1px solid #ffd966;
+      text-shadow: 0 1px 2px rgba(255, 255, 200, 0.5);
+    }
+
+    .btn-enhance i {
+      font-size: 2rem;
+      color: #1f3a1f;
+    }
+
+    .btn-enhance:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 30px #f1c40f, 0 0 70px #f39c12, 0 0 120px #e67e22;
+      background: linear-gradient(145deg, #fdd35e, #f0a500);
+    }
+
+    .btn-enhance:active {
+      transform: scale(0.97);
+    }
+
+    .btn-enhance:disabled {
+      opacity: 0.5;
+      filter: grayscale(0.5);
+      pointer-events: none;
+      box-shadow: 0 0 10px #7f8c8d;
+    }
+
+    /* status message */
+    .status {
+      text-align: center;
+      color: #b8e0b8;
+      min-height: 2rem;
+      font-weight: 400;
+      margin: 0.8rem 0 0.4rem;
+      background: #0f1a0f;
+      padding: 0.4rem;
+      border-radius: 40px;
+      border: 1px solid #2b492b;
+    }
+
+    /* footer contact */
+    .footer {
+      margin-top: 1.8rem;
+      display: flex;
+      justify-content: center;
+      border-top: 1px solid #2b4f2b;
+      padding-top: 1.5rem;
+    }
+
+    .contact-btn {
+      background: #2e7d32;
+      background: linear-gradient(145deg, #3b9e3b, #1e6b1e);
+      padding: 0.9rem 2.8rem;
+      border-radius: 60px;
+      border: none;
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: #0b130b;
+      box-shadow: 0 0 20px #2e7d32, 0 0 50px #1b5e20;
+      transition: 0.2s;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.8rem;
+      border: 1px solid #6fbf6f;
+      text-decoration: none;
+      color: #0b130b;
+    }
+
+    .contact-btn i {
+      font-size: 1.7rem;
+      color: #0b130b;
+    }
+
+    .contact-btn:hover {
+      transform: scale(1.04);
+      box-shadow: 0 0 30px #43a047, 0 0 80px #2e7d32;
+      background: linear-gradient(145deg, #4caf50, #2e7d32);
+    }
+
+    .contact-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* response log (tiny) */
+    .log-area {
+      margin-top: 0.6rem;
+      font-size: 0.75rem;
+      color: #5f855f;
+      text-align: center;
+      word-break: break-all;
+      background: #0b130b;
+      padding: 0.5rem;
+      border-radius: 40px;
+      max-height: 60px;
+      overflow-y: auto;
+      border: 1px solid #1b3a1b;
+    }
+
+    @media (max-width: 500px) {
+      .card { padding: 1.5rem 1rem; }
+      .tool-header h1 { font-size: 1.8rem; }
+      .btn-enhance { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- header -->
+    <div class="tool-header">
+      <i class="fas fa-magic"></i>
+      <h1>OXD94H PVT TOOL</h1>
+      <small><i class="fas fa-bolt"></i> 4K</small>
+    </div>
+
+    <!-- upload -->
+    <div class="upload-zone">
+      <i class="fas fa-cloud-upload-alt"></i>
+      <p>Drop image or click to browse</p>
+      <label for="file-input" class="file-label">
+        <i class="fas fa-folder-open"></i> Choose Image
+      </label>
+      <input type="file" id="file-input" accept="image/*">
+    </div>
+
+    <!-- preview -->
+    <div class="preview-container">
+      <img id="image-preview" alt="preview" />
+    </div>
+
+    <!-- options: scale & format -->
+    <div class="options-row">
+      <div class="option-item">
+        <i class="fas fa-expand-arrows-alt"></i>
+        <label for="scale-select">Upscale</label>
+        <select id="scale-select">
+          <option value="2">2x</option>
+          <option value="4">4x</option>
+          <option value="1">1x</option>
+        </select>
+      </div>
+      <div class="option-item">
+        <i class="fas fa-file-image"></i>
+        <label for="format-select">Format</label>
+        <select id="format-select">
+          <option value="JPG">JPG</option>
+          <option value="PNG">PNG</option>
+          <option value="WEBP">WEBP</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- main action button -->
+    <button class="btn-enhance" id="enhanceBtn">
+      <i class="fas fa-arrow-up"></i> ENHANCE <i class="fas fa-bolt"></i>
+    </button>
+
+    <!-- status -->
+    <div class="status" id="statusMessage">⚡ ready · select image</div>
+
+    <!-- log / response (tiny) -->
+    <div class="log-area" id="logArea">📡 waiting for action...</div>
+
+    <!-- footer contact -->
+    <div class="footer">
+      <a class="contact-btn" href="https://www.instagram.com/oxd94h/" target="_blank" rel="noopener">
+        <i class="fab fa-instagram"></i> Contact Us
+      </a>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // DOM elements
+      const fileInput = document.getElementById('file-input');
+      const previewImg = document.getElementById('image-preview');
+      const statusEl = document.getElementById('statusMessage');
+      const logArea = document.getElementById('logArea');
+      const enhanceBtn = document.getElementById('enhanceBtn');
+      const scaleSelect = document.getElementById('scale-select');
+      const formatSelect = document.getElementById('format-select');
+
+      // store current image file (base64 or file)
+      let currentFile = null;
+      let currentBase64 = null;
+
+      // ---------- preview handler ----------
+      fileInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) {
+          resetPreview();
+          return;
+        }
+
+        // validate image
+        if (!file.type.startsWith('image/')) {
+          statusEl.textContent = '❌ Please select a valid image file.';
+          resetPreview();
+          return;
+        }
+
+        currentFile = file;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          currentBase64 = ev.target.result;
+          previewImg.src = currentBase64;
+          previewImg.classList.add('show');
+          statusEl.textContent = `✅ ${file.name} loaded (${(file.size/1024).toFixed(1)} KB)`;
+          logArea.textContent = '📤 ready to enhance';
+        };
+        reader.onerror = function() {
+          statusEl.textContent = '⚠️ Error reading file.';
+        };
+        reader.readAsDataURL(file);
+      });
+
+      function resetPreview() {
+        previewImg.classList.remove('show');
+        previewImg.src = '';
+        currentFile = null;
+        currentBase64 = null;
+        statusEl.textContent = '⚡ ready · select image';
+        logArea.textContent = '📡 waiting for action...';
+      }
+
+      // ---------- enhance (API call) ----------
+      enhanceBtn.addEventListener('click', function() {
+        if (!currentFile && !currentBase64) {
+          statusEl.textContent = '⚠️ Please select an image first.';
+          logArea.textContent = '⛔ no image selected';
+          return;
+        }
+
+        // if we have base64 but no file (should not happen, but fallback)
+        if (!currentFile && currentBase64) {
+          // convert base64 to Blob
+          try {
+            const byteString = atob(currentBase64.split(',')[1]);
+            const mime = currentBase64.split(',')[0].split(':')[1].split(';')[0];
+            const ab = new ArrayBuffer(byteString.length);
+            const ia = new Uint8Array(ab);
+            for (let i = 0; i < byteString.length; i++) {
+              ia[i] = byteString.charCodeAt(i);
+            }
+            const blob = new Blob([ab], { type: mime });
+            currentFile = new File([blob], 'image_from_preview', { type: mime });
+          } catch (e) {
+            statusEl.textContent = '❌ Could not process image. Please re-select.';
+            logArea.textContent = '⚠️ conversion error';
+            return;
+          }
+        }
+
+        // disable button, show loading
+        enhanceBtn.disabled = true;
+        enhanceBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> ENHANCING ...';
+        statusEl.textContent = '⏳ contacting Picsart API ...';
+        logArea.textContent = '⏳ uploading & processing ...';
+
+        // prepare form data
+        const form = new FormData();
+        form.append('image', currentFile);
+        const upscaleFactor = scaleSelect.value;
+        form.append('upscale_factor', upscaleFactor);
+        form.append('format', formatSelect.value);
+
+        // API options (key placeholder – user must replace with own key)
+        const API_KEY = 'YOUR_PICSART_API_KEY';  // <-- replace with your key
+        const options = {
+          method: 'POST',
+          headers: {
+            'accept': 'application/json',
+            'X-Picsart-API-Key': API_KEY
+          },
+          body: form
+        };
+
+        // call Picsart upscale endpoint
+        fetch('https://api.picsart.io/tools/1.0/upscale', options)
+          .then(res => {
+            if (!res.ok) {
+              return res.json().then(errData => {
+                throw new Error(`API error ${res.status}: ${errData.message || 'unknown'}`);
+              });
+            }
+            return res.json();
+          })
+          .then(data => {
+            // success
+            console.log('API response:', data);
+            statusEl.textContent = '✨ Enhancement complete! Check console for full response.';
+            logArea.textContent = `✅ success · upscale ${upscaleFactor}x · format ${formatSelect.value}`;
+            // if data contains output url, we can show it (optional)
+            if (data && data.data && data.data.url) {
+              logArea.textContent = `✅ output: ${data.data.url.substring(0, 70)}...`;
+              // bonus: show output image in preview? but we keep original preview – just update status
+              statusEl.innerHTML = `✅ done! <a href="${data.data.url}" target="_blank" style="color:#9fdf9f;">view result ↗</a>`;
+            } else {
+              // show raw json snippet
+              const snippet = JSON.stringify(data).substring(0, 120);
+              logArea.textContent = `📦 ${snippet} ...`;
+            }
+          })
+          .catch(err => {
+            console.error('Enhance error:', err);
+            statusEl.textContent = '❌ Enhancement failed.';
+            logArea.textContent = `⚠️ ${err.message || 'network / api error'}`;
+          })
+          .finally(() => {
+            enhanceBtn.disabled = false;
+            enhanceBtn.innerHTML = '<i class="fas fa-arrow-up"></i> ENHANCE <i class="fas fa-bolt"></i>';
+          });
+      });
+
+      // helper: reset preview if user clicks on 'choose image' but cancels
+      window.addEventListener('focus', function() {
+        // if file input is empty and preview is shown -> reset
+        if (fileInput.files.length === 0 && previewImg.classList.contains('show')) {
+          resetPreview();
+        }
+      });
+
+      // extra: if user uploads again, reset log
+      fileInput.addEventListener('click', function() {
+        // just a clean state
+      });
+
+      // init status
+      statusEl.textContent = '⚡ ready · select image';
+    })();
+  </script>
+</body>
+</html>
